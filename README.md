@@ -16,7 +16,7 @@ cd metamentor-testovoe
 docker compose up -d
 ```
 
-При первом запуске Docker скачает образы и около 90 МБ файлов релиза. Чтобы запустить **без Git**, скачайте [готовый ZIP](https://github.com/Klopi746/metamentor-testovoe/releases/download/v1.0.0/playkit.zip), распакуйте его и выполните в этой папке `docker compose up -d`. Игровые файлы уже в архиве.
+При первом запуске Docker скачает образы и около 90 МБ файлов релиза. Чтобы запустить **без Git**, скачайте [готовый ZIP](https://github.com/Klopi746/metamentor-testovoe/releases/latest/download/playkit.zip), распакуйте его и выполните в этой папке `docker compose up -d`. Игровые файлы уже в архиве.
 
 | Что открыть | Что сделать |
 | --- | --- |

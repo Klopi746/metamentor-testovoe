@@ -1,4 +1,4 @@
-import { api, account, confirmLogout, requireAccount, session, refresh } from "./session.js";
+import { api, confirmLogout, requireAccount, session, refresh } from "./session.js";
 import { engineFrame } from "./runtime.js";
 
 const player = document.querySelector("#player"), stage = document.querySelector("#stage");
@@ -7,11 +7,11 @@ const button = document.querySelector("#startGame"), full = document.querySelect
 const slug = player.dataset.slug;
 let running = false, launching = false, generation = 0, renewal;
 
-function showGate(message = "Войди по почте, чтобы открыть игру.") {
+function showGate(message = "Для игры нужен аккаунт Playkit.") {
   generation++; running = false;
   clearInterval(renewal);
   stage.replaceChildren(gate); help.textContent = message;
-  button.disabled = false; button.textContent = "Войти и играть";
+  button.disabled = false; button.textContent = "Играть";
 }
 async function launch() {
   if (launching || running) return;
@@ -32,7 +32,7 @@ async function launch() {
       }
     }, 7 * 60 * 1000);
   } catch (error) { help.textContent = error.message; }
-  finally { launching = false; button.disabled = false; button.textContent = account ? "Играть" : "Войти и играть"; }
+  finally { launching = false; button.disabled = false; button.textContent = "Играть"; }
 }
 button.onclick = launch;
 const exit = document.querySelector("#playerLogout");

@@ -1,6 +1,7 @@
 import { confirmAction } from "./confirm.js";
 const $ = id => document.getElementById(id);
 const dialog = $("login"), form = $("loginForm");
+const emailStepTitle = $("authTitle").textContent;
 const cooldowns = new Map();
 let pendingLogin, refreshRequest, timer, noticeTimer;
 let busy = false, codeStep = false, revision = 0;
@@ -92,7 +93,7 @@ function duration(seconds) {
 }
 function updateControls() {
   const wait = waitSeconds();
-  $("authTitle").textContent = codeStep ? "Проверь почту" : "Вход по почте";
+  $("authTitle").textContent = codeStep ? "Проверь почту" : emailStepTitle;
   form.email.disabled = codeStep || busy;
   form.code.required = codeStep;
   $("codeLabel").hidden = !codeStep;
@@ -103,7 +104,7 @@ function updateControls() {
   $("authAgain").textContent = wait ? "Новый код через " + duration(wait) : "Отправить код ещё раз";
   $("authChange").disabled = $("loginClose").disabled = busy;
   $("authSubmit").disabled = busy || (!codeStep && wait > 0);
-  $("authSubmit").textContent = busy ? "Подожди…" : codeStep ? "Войти" : wait ? "Новый код через " + duration(wait) : "Получить код";
+  $("authSubmit").textContent = busy ? "Подожди…" : codeStep ? "Продолжить" : wait ? "Новый код через " + duration(wait) : "Получить код";
 }
 function enterEmail() {
   codeStep = false;
