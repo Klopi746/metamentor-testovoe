@@ -3,6 +3,8 @@ import shutil
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent / "unity" / "runner"
+TUTORIAL_CLEARS_PER_MOVE = 1
+TUTORIAL_SEGMENTS_AHEAD = 1  # Keep the next section ready as the runner crosses the seam.
 
 
 def prepare_web_runner(runtime, read_original, replace_once):
@@ -36,8 +38,18 @@ def prepare_web_runner(runtime, read_original, replace_once):
     shutil.copyfile(ASSETS / "StudioRunnerUI.cs", runtime / "UI/StudioRunnerUI.cs")
     patch(runtime / "UI/StartButton.cs", ("    public void StartGame()",
           "    public SkinnedMeshRenderer studioOpeningCat;\n\n    void Start()\n    {\n        if (StudioTouchStart.IsTouchBrowser) gameObject.AddComponent<StudioTouchStart>();\n        StudioCatFace.ApplyOpening(studioOpeningCat);\n        StudioRunnerUI.SetCampaignTitle();\n    }\n\n    public void StartGame()"))
-    patch(runtime / "GameManager/GameState.cs", ("gameOverPopup.SetActive(false);",
-          "StudioRunnerUI.PrepareRevive(gameOverPopup.transform);\n        gameOverPopup.SetActive(false);"))
+    patch(runtime / "GameManager/GameState.cs",
+          ("int k_ObstacleToClear = 3;", f"int k_ObstacleToClear = {TUTORIAL_CLEARS_PER_MOVE};"),
+          # Offer the same gesture again after a missed obstacle.
+          ("            trackManager.characterController.characterCollider.tutorialHitObstacle = false;",
+           "            m_DisplayTutorial = trackManager.characterController.characterCollider.tutorialHitObstacle;\n"
+           "            trackManager.characterController.characterCollider.tutorialHitObstacle = false;"),
+          # A collision on a queued section from the previous lesson belongs to that lesson.
+          ("                    m_CountObstacles = true;",
+           "                    m_CountObstacles = true;\n"
+           "                    trackManager.characterController.characterCollider.tutorialHitObstacle = false;"),
+          ("gameOverPopup.SetActive(false);",
+           "StudioRunnerUI.PrepareRevive(gameOverPopup.transform);\n        gameOverPopup.SetActive(false);"))
     patch(runtime / "Characters/RestartRunning.cs", ("TrackManager.instance.StartMove();",
           "TrackManager.instance.RecoverFromHit();"))
 
@@ -75,6 +87,8 @@ def prepare_web_runner(runtime, read_original, replace_once):
           ("obj.transform.SetParent(null);\n\t\tobj.SetActive(false);", "obj.SetActive(false);\n        obj.transform.SetParent(null, false);"))
     patch(runtime / "Tracks/TrackSegment.cs", ("\t\t\tt.SetParent(null);\n", ""))
     patch(runtime / "Tracks/TrackManager.cs",
+          ("m_IsTutorial ? 4 : k_DesiredSegmentCount",
+           f"m_IsTutorial ? {1 + TUTORIAL_SEGMENTS_AHEAD} : k_DesiredSegmentCount"),
           ("protected float m_Speed;", """protected float m_Speed;
     private const float HitRecoverySeconds = 0.7f;
     private float hitRecoveryTarget;
