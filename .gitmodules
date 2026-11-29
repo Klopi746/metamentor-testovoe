@@ -1,0 +1,4 @@
+[submodule "games/one-million-breaks"]
+	path = games/one-million-breaks
+	url = https://github.com/Klopi746/one-million-breaks-playkit.git
+	branch = playkit

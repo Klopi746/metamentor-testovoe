@@ -1,0 +1,19 @@
+# Used automatically in a Git checkout. The release ZIP already includes the games.
+services:
+  app:
+    volumes:
+      - demo-builds:/opt/studio/games:ro
+    depends_on:
+      game-files:
+        condition: service_completed_successfully
+  game-files:
+    image: python:3.12-slim
+    command: ["python", "/install.py"]
+    environment:
+      PLAYKIT_RELEASE_URL: https://github.com/Klopi746/metamentor-testovoe/releases/download/v1.0.0/playkit.zip
+      PLAYKIT_RELEASE_SHA256: 731f0df8a7a0c6142f0c8f0fe9e2e86d349b77af3b74b40636b3d023e359c9ab
+    volumes:
+      - ./scripts/install_demo.py:/install.py:ro
+      - demo-builds:/builds
+volumes:
+  demo-builds:
