@@ -47,9 +47,34 @@ public sealed class StudioRunnerScenes : IProcessSceneWithReport
 
 public static class StudioRunnerBuild
 {
+    private static void BuildTutorialCourse(string root)
+    {
+        var theme = AssetDatabase.LoadAssetAtPath<ThemeData>(root + "Prefabs/Tutorial/Tutorial.asset");
+        string path = root + "Resources/Studio/TutorialCourse.asset";
+        var course = AssetDatabase.LoadAssetAtPath<StudioTutorialCourse>(path);
+        if (course == null)
+        {
+            course = ScriptableObject.CreateInstance<StudioTutorialCourse>();
+            AssetDatabase.CreateAsset(course, path);
+        }
+        course.lessons = theme.zones.Select(zone =>
+        {
+            var layouts = zone.prefabList.Select(reference =>
+                AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(reference.AssetGUID))
+                    .GetComponent<TrackSegment>()).ToArray();
+            var first = layouts.First();
+            if (layouts.Any(layout => !layout.obstaclePositions.SequenceEqual(first.obstaclePositions) ||
+                !layout.possibleObstacles.Select(a => a.AssetGUID).SequenceEqual(first.possibleObstacles.Select(a => a.AssetGUID))))
+                throw new BuildFailedException("Tutorial scenery variants must share the layout for their lesson.");
+            return new StudioTutorialCourse.Lesson { positions = first.obstaclePositions, obstacles = first.possibleObstacles };
+        }).ToArray();
+        EditorUtility.SetDirty(course);
+    }
+
     private static void ConfigureWebAssets()
     {
         const string root = "Assets/UnityTechnologies/Endless Runner/";
+        BuildTutorialCourse(root);
         foreach (var folder in new[] { "Audio/Stems", "Audio/Music" })
         {
             foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { root + folder }))

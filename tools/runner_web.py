@@ -4,7 +4,6 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent / "unity" / "runner"
 TUTORIAL_CLEARS_PER_MOVE = 1
-TUTORIAL_SEGMENTS_AHEAD = 1  # Keep the next section ready as the runner crosses the seam.
 
 
 def prepare_web_runner(runtime, read_original, replace_once):
@@ -26,6 +25,7 @@ def prepare_web_runner(runtime, read_original, replace_once):
     shutil.copyfile(ASSETS / "StudioCatFace.jslib", plugins / "StudioCatFace.jslib")
     shutil.copyfile(ASSETS / "StudioTouchStart.jslib", plugins / "StudioTouchStart.jslib")
     shutil.copyfile(ASSETS / "StudioTouchStart.cs", runtime / "UI/StudioTouchStart.cs")
+    shutil.copyfile(ASSETS / "StudioTutorialCourse.cs", runtime / "Tracks/StudioTutorialCourse.cs")
     shutil.copyfile(ASSETS / "StudioCatFace.cs", runtime / "Characters/StudioCatFace.cs")
     shutil.copyfile(ASSETS / "StudioCatFace.shader", resources / "CatFace.shader")
     patch(runtime / "Characters/Character.cs", ("    public string characterName;", "    void Awake() => StudioCatFace.Apply(this);\n\n    public string characterName;"))
@@ -39,6 +39,7 @@ def prepare_web_runner(runtime, read_original, replace_once):
     patch(runtime / "UI/StartButton.cs", ("    public void StartGame()",
           "    public SkinnedMeshRenderer studioOpeningCat;\n\n    void Start()\n    {\n        if (StudioTouchStart.IsTouchBrowser) gameObject.AddComponent<StudioTouchStart>();\n        StudioCatFace.ApplyOpening(studioOpeningCat);\n        StudioRunnerUI.SetCampaignTitle();\n    }\n\n    public void StartGame()"))
     patch(runtime / "GameManager/GameState.cs",
+          ("trackManager.newSegmentCreated =", "trackManager.tutorialSegmentPrepared ="),
           ("int k_ObstacleToClear = 3;", f"int k_ObstacleToClear = {TUTORIAL_CLEARS_PER_MOVE};"),
           # Offer the same gesture again after a missed obstacle.
           ("            trackManager.characterController.characterCollider.tutorialHitObstacle = false;",
@@ -85,10 +86,21 @@ def prepare_web_runner(runtime, read_original, replace_once):
           ("ret.SetActive(true);\n\t\tret.transform.position = pos;\n\t\tret.transform.rotation = quat;",
            "ret.transform.SetParent(parent, false);\n        ret.transform.SetPositionAndRotation(pos, quat);\n        ret.SetActive(true);"),
           ("obj.transform.SetParent(null);\n\t\tobj.SetActive(false);", "obj.SetActive(false);\n        obj.transform.SetParent(null, false);"))
-    patch(runtime / "Tracks/TrackSegment.cs", ("\t\t\tt.SetParent(null);\n", ""))
+    patch(runtime / "Tracks/TrackSegment.cs",
+          ("public Transform pathParent;", "[System.NonSerialized] public bool tutorialObstaclesReady;\n    public Transform pathParent;"),
+          ("\t\t\tt.SetParent(null);\n", ""))
     patch(runtime / "Tracks/TrackManager.cs",
-          ("m_IsTutorial ? 4 : k_DesiredSegmentCount",
-           f"m_IsTutorial ? {1 + TUTORIAL_SEGMENTS_AHEAD} : k_DesiredSegmentCount"),
+          ("public System.Action<TrackSegment> newSegmentCreated;",
+           "private StudioTutorialCourse tutorialCourse;\n    public System.Action<TrackSegment> tutorialSegmentPrepared;"),
+          ("                m_CurrentThemeData = tutorialThemeData;",
+           "            {\n                m_CurrentThemeData = tutorialThemeData;\n"
+           "                tutorialCourse = Resources.Load<StudioTutorialCourse>(\"Studio/TutorialCourse\");\n            }"),
+          ("(m_IsTutorial ? 4 : k_DesiredSegmentCount)", "k_DesiredSegmentCount"),
+          ("        if (!m_IsMoving)\n            return;",
+           "        if (m_IsTutorial) tutorialCourse.PrepareObstacles(this);\n\n        if (!m_IsMoving)\n            return;"),
+          ("        if (m_SafeSegementLeft <= 0)\n", "        if (!m_IsTutorial && m_SafeSegementLeft <= 0)\n"),
+          ("        else\n            m_SafeSegementLeft -= 1;", "        else if (!m_IsTutorial)\n            m_SafeSegementLeft -= 1;"),
+          ("        if (newSegmentCreated != null) newSegmentCreated.Invoke(newSegment);", ""),
           ("protected float m_Speed;", """protected float m_Speed;
     private const float HitRecoverySeconds = 0.7f;
     private float hitRecoveryTarget;
