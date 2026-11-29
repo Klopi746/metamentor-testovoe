@@ -17,6 +17,8 @@ from .auth import PRODUCTION, auth, current_user, digest, fields
 from .bundles import BROWSER_GAME, TEMPLATE_NAMES as NAMES, browser_build_ready, write_bundle
 from .storage import database, initialize
 
+# The face detector imports an ES module. Some Windows MIME registries serve .mjs as text/plain.
+mimetypes.add_type("text/javascript", ".mjs")
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
 if PRODUCTION:

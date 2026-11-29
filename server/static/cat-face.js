@@ -1,5 +1,5 @@
 import { bindFaceCamera } from "./face-camera.js";
-import { catPortrait } from "./cat-portrait.js";
+import { catPicture, catPortrait } from "./cat-portrait.js";
 
 const $ = id => document.getElementById(id);
 const dialog = $("faceDialog"), canvas = $("faceCanvas"), ctx = canvas.getContext("2d");
@@ -76,13 +76,14 @@ function endPointerDrag(event) {
 function status(message) { $("faceStatus").textContent = message; }
 function chooseArea(portrait) {
   draft.portrait = portrait; draft.zoom = 0;
+  if (portrait && draft.alignedFace) draft.face = draft.alignedFace;
   const image = picture();
   draft.x = image.width / 2; draft.y = image.height / 2;
   draft.fit = Math.min(width / image.width, height / image.height);
   draw();
 }
-$("usePortrait").onclick = () => chooseArea(true);
-$("usePicture").onclick = () => chooseArea(false);
+$("usePortrait").onclick = () => { touched = true; chooseArea(true); };
+$("usePicture").onclick = () => { touched = true; chooseArea(false); };
 
 $("toggleGuides").onclick = () => {
   const show = $("faceGuides").hidden;
@@ -140,7 +141,7 @@ async function findFace(source, id) {
       detecting = false;
       if (data.failed) { draw(); status(manual); return; }
       if (!data.box) { draw(); status("Лицо не найдено. Подгони картинку вручную."); return; }
-      draft.face = catPortrait(source, data.box, data.points);
+      draft.alignedFace = catPortrait(source, data.box, data.points);
       if (touched) { draw(); status("Лицо найдено. Сохранена твоя ручная подгонка."); return; }
       chooseArea(true); status("Лицо найдено. Глаза и рот совмещены с мордочкой.");
     };
@@ -157,9 +158,8 @@ function fitPhoto(image, imageWidth, imageHeight) {
   source.getContext("2d").drawImage(image, 0, 0, source.width, source.height);
   stopDetection();
   touched = false; detecting = true;
-  draft = { source, x: source.width / 2, y: source.height / 2,
-    fit: Math.min(width / source.width, height / source.height), zoom: 0, portrait: false };
-  draw(); status("Ищу лицо на устройстве…");
+  draft = { source, face: catPicture(source) };
+  chooseArea(true); status("Ищу лицо на устройстве…");
   findFace(source, serial);
 }
 bindFaceCamera(fitPhoto);

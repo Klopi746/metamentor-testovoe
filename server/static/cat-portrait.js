@@ -8,6 +8,32 @@ function fade(a, b, value) {
 // Coordinates on the 256 × 160 face UV, shared with the fitting guides.
 const eyeY = 65, eyeGap = 80, mouthY = 116;
 const pigment = [[44,29,25], [101,55,34], [170,88,36], [224,132,53], [249,176,90], [255,221,164]];
+function tintPixel(rgba, at, light, localColor) {
+  const shade = clamp(light, 0, 1) * (pigment.length - 1);
+  const band = Math.min(pigment.length - 2, Math.floor(shade));
+  const blend = mix(shade - band, fade(0.25, 0.75, shade - band), 0.58);
+  for (let channel = 0; channel < 3; channel++) {
+    const ink = mix(pigment[band][channel], pigment[band + 1][channel], blend);
+    rgba[at + channel] = mix(ink, rgba[at + channel], localColor);
+  }
+}
+
+// A drawing or an unrecognised face still gets the fur palette. Keep its shape and alpha.
+export function catPicture(source) {
+  const image = document.createElement("canvas");
+  const ratio = Math.min(1, 512 / Math.max(source.width, source.height));
+  image.width = Math.max(1, Math.round(source.width * ratio));
+  image.height = Math.max(1, Math.round(source.height * ratio));
+  const context = image.getContext("2d", { willReadFrequently: true });
+  context.drawImage(source, 0, 0, image.width, image.height);
+  const pixels = context.getImageData(0, 0, image.width, image.height);
+  const data = pixels.data;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3]) tintPixel(data, i, (0.25 * data[i] + 0.61 * data[i + 1] + 0.14 * data[i + 2]) / 255, 0.16);
+  }
+  context.putImageData(pixels, 0, 0);
+  return image;
+}
 function brush(x, y, cx, cy, rx, ry) {
   return 1 - fade(0.48, 1.18, Math.hypot((x - cx) / rx, (y - cy) / ry));
 }
@@ -46,15 +72,9 @@ function paintFeatures(context, width, height) {
       const w = Math.max(0, 1 - Math.abs(sample - luma[i]) / 27);
       total += sample * w; weight += w;
     }
-    const shade = clamp((total / weight - low) / (high - low), 0, 1) * (pigment.length - 1);
-    const band = Math.min(pigment.length - 2, Math.floor(shade));
-    const blend = mix(shade - band, fade(0.25, 0.75, shade - band), 0.58);
     // Retain local colour in the irises, teeth and lips; the outer cheeks fade into actual fur.
     const localColor = 0.12 + 0.31 * Math.max(eyes, lips) + 0.08 * nose;
-    for (let channel = 0; channel < 3; channel++) {
-      const ink = mix(pigment[band][channel], pigment[band + 1][channel], blend);
-      rgba[at + channel] = mix(ink, rgba[at + channel], localColor);
-    }
+    tintPixel(rgba, at, (total / weight - low) / (high - low), localColor);
   }
   // The transform can reach the canvas border for close-ups. Keep its perimeter transparent.
   context.putImageData(image, 0, 0);
