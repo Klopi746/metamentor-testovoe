@@ -1,0 +1,28 @@
+services:
+  app:
+    environment:
+      STUDIO_ENV: production
+      PUBLIC_ORIGIN: https://${STUDIO_DOMAIN:?Set STUDIO_DOMAIN}
+      STUDIO_SECRET: ${STUDIO_SECRET:?Set a random STUDIO_SECRET}
+      SMTP_HOST: ${SMTP_HOST:?Set the SMTP provider}
+      SMTP_FROM: ${SMTP_FROM:?Set the verified sender}
+  mail:
+    profiles: [local-mail]
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      STUDIO_DOMAIN: ${STUDIO_DOMAIN:?Set STUDIO_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+      - tls-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+volumes:
+  tls-data:
+  tls-config:

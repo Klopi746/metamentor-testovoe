@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#131515">
+  <script src="/static/theme.js"></script>
+  <title>{% block title %}Playkit · Конструктор игр{% endblock %}</title>
+  <link rel="stylesheet" href="/static/studio.css">
+  <link rel="stylesheet" href="/static/playkit.css">
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+</head>
+<body>
+{% macro icon(name) -%}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>{%- endmacro %}
+{% macro theme_button() -%}
+<button type="button" class="theme-toggle" data-theme-toggle>
+  <span class="to-light" title="Включить светлую тему">{{ icon("sun") }}<span>Светлая тема</span></span>
+  <span class="to-dark" title="Включить тёмную тему">{{ icon("moon") }}<span>Тёмная тема</span></span>
+</button>
+{%- endmacro %}
+{% block body %}{% endblock %}
+<p id="siteNotice" class="site-notice" role="status" aria-live="polite"></p>
+<dialog id="login" aria-labelledby="authTitle">
+  <form id="loginForm">
+    <div class="dialog-top"><span class="wordmark">Playkit</span><button type="button" id="loginClose" class="icon-btn" aria-label="Закрыть">{{ icon("close") }}</button></div>
+    <h2 id="authTitle">Вход по почте</h2>
+    <label id="emailLabel">Email<input type="email" name="email" autocomplete="email" required placeholder="name@example.com"></label>
+    <label id="codeLabel" hidden>Код из письма<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+    <p class="status" id="authMessage" role="status"></p>
+    <button class="primary" type="submit" id="authSubmit">Получить код {{ icon("arrow") }}</button>
+    <button class="quiet" type="button" id="authHaveCode">У меня уже есть код</button>
+    <button class="quiet" type="button" id="authAgain" hidden>Отправить другой код</button>
+    <button class="quiet" type="button" id="authChange" hidden>Изменить email</button>
+  </form>
+</dialog>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmDetails">
+  <form id="confirmForm"><h2 id="confirmTitle"></h2><p id="confirmAccount" hidden></p><p id="confirmDetails"></p>
+    <p class="status" id="confirmStatus" role="status"></p>
+    <div class="confirm-actions"><button id="confirmCancel" class="secondary" type="button" autofocus>Отмена</button><button id="confirmAccept" class="primary" type="submit"></button></div>
+  </form>
+</dialog>
+{% block scripts %}{% endblock %}
+</body></html>

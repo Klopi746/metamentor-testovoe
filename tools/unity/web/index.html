@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{{{ PRODUCT_NAME }}} · MetaMentor</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="engine.css">
+</head>
+<body class="standalone">
+  <main>
+    <canvas id="unity" tabindex="0" aria-label="{{{ PRODUCT_NAME }}}"></canvas>
+    <div id="loading" role="status">
+      <div class="brand"><img src="mark.svg" width="48" height="48" alt="">MetaMentor</div>
+      <span class="game-title">{{{ PRODUCT_NAME }}}</span>
+      <progress max="1" value="0" aria-label="Загрузка игры"></progress>
+      <small>Загрузка игры…</small>
+    </div>
+    <button type="button" id="expand" aria-label="На весь экран" title="На весь экран">⛶</button>
+  </main>
+  <script type="application/json" id="manifest">{
+    "loaderUrl": "Build/{{{ LOADER_FILENAME }}}",
+    "dataUrl": "Build/{{{ DATA_FILENAME }}}",
+    "frameworkUrl": "Build/{{{ FRAMEWORK_FILENAME }}}",
+    "codeUrl": "Build/{{{ CODE_FILENAME }}}",
+    "streamingAssetsUrl": "StreamingAssets",
+    "companyName": {{{ JSON.stringify(COMPANY_NAME) }}},
+    "productName": {{{ JSON.stringify(PRODUCT_NAME) }}},
+    "productVersion": {{{ JSON.stringify(PRODUCT_VERSION) }}}
+  }</script>
+  <script>
+    document.querySelector("#expand").onclick = () => document.fullscreenElement
+      ? document.exitFullscreen() : document.querySelector("main").requestFullscreen();
+  </script>
+  <script src="engine.js" defer></script>
+</body>
+</html>

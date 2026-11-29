@@ -1,0 +1,16 @@
+.work/
+output/
+builds/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+data/
+dist/
+*.pem
+*.key
+*.pfx
+*.sqlite3*

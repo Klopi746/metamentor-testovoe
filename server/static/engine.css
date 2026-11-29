@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #161918; }
+canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
+#loading {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
+  gap: 12px; padding: 16px; background: #191b19; color: #fafbf5; text-align: center;
+  font: 600 16px/1.25 system-ui, sans-serif;
+}
+#loading[hidden] { display: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(24px, 8vw, 36px); font-weight: 770; letter-spacing: -0.055em; }
+.brand img { width: 1.24em; height: 1.24em; }
+.game-title { margin-top: 12px; overflow-wrap: anywhere; }
+progress { appearance: none; width: min(56vw, 210px); height: 5px; border: 0; background: #383a37; border-radius: 4px; }
+progress::-webkit-progress-bar { background: #383a37; border-radius: 4px; }
+progress::-webkit-progress-value { background: #b3eb00; border-radius: 4px; }
+progress::-moz-progress-bar { background: #b3eb00; border-radius: 4px; }
+small { color: #d0d2cc; font: 13px/1.4 system-ui, sans-serif; }
+#loading button { padding: 10px 16px; border: 0; border-radius: 8px; background: #c0ff00; color: #182017; font: inherit; cursor: pointer; }
+.standalone { display: grid; place-items: center; }
+.standalone main { position: relative; width: min(100vw, 56.25vh); height: min(100vh, 177.78vw); }
+#expand { position: absolute; right: 6px; top: 6px; border: 0; border-radius: 6px; padding: 3px 8px; background: #20221fe0; color: #fff; font-size: 22px; cursor: pointer; }

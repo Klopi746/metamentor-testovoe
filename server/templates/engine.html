@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{{ game }} · MetaMentor</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/engine.css">
+</head>
+<body>
+  <canvas id="unity" tabindex="0" aria-label="{{ game }}"></canvas>
+  <div id="loading" role="status">
+    <div class="brand"><img src="/static/mark.svg" width="48" height="48" alt="">MetaMentor</div>
+    <span class="game-title">{{ game }}</span>
+    <progress max="1" value="0" aria-label="Загрузка игры"></progress>
+    <small>Загрузка игры…</small>
+  </div>
+  <script type="application/json" id="manifest">{{ manifest|tojson }}</script>
+  <script src="/static/engine.js" defer></script>
+</body>
+</html>

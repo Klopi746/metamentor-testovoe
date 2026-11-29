@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Страница не найдена · Playkit{% endblock %}
+{% block body %}
+<main class="missing-page"><div class="wordmark">Playkit</div><h1>Страница не найдена</h1>
+  <p>Проверь адрес. Если ссылкой поделились с тобой, попроси отправить её ещё раз.</p>
+  <a class="primary" href="/">{{ icon("back") }} {{ "Открыть игру" if standalone else "В конструктор" }}</a>
+</main>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ game.title }} · Playkit{% endblock %}
+{% block body %}
+<main id="player" class="play-page{% if game.template == 'one-million-breaks' %} wide-player{% endif %}{% if embedded %} embedded{% endif %}" data-slug="{{ game.slug }}">
+  <header class="play-head"><span><strong>{{ game.title }}</strong><small>Playkit by MetaMentor</small></span><div>
+    {% if not embedded and not standalone %}<a href="/" class="icon-btn" title="В конструктор" aria-label="В конструктор">{{ icon("back") }}</a>{% endif %}
+    {{ theme_button() }}
+    <button id="playerLogout" class="icon-btn" title="Выйти из аккаунта" aria-label="Выйти из аккаунта" hidden>{{ icon("logout") }}</button>
+    {% if embedded %}<a href="/play/{{ game.slug }}" target="_blank" rel="noopener" class="icon-btn" aria-label="Открыть в отдельной вкладке">{{ icon("open") }}</a>{% endif %}
+    <button id="full" class="icon-btn" aria-label="На весь экран">{{ icon("full") }}</button>
+  </div></header>
+  <div id="stage" class="stage"><div id="playGate"><h1>{{ game.title }}</h1>
+    <p id="playHelp" role="status">Войдите по почте, чтобы открыть игру.</p>
+    <button id="startGame" class="primary">Войти и играть {{ icon("play") }}</button>
+    {% if embedded %}<a class="quiet" target="_blank" rel="noopener" href="/play/{{ game.slug }}">Открыть в отдельной вкладке</a>{% endif %}
+  </div></div>
+  <p class="controls">{{ {'one-million-breaks': 'Кликни или коснись поля, чтобы запустить шар. Разбивай пиксели и открывай улучшения.', 'trash-dash': 'Стрелки ← → — смена полосы, ↑ — прыжок, ↓ — подкат. На сенсорном экране — свайпы.', 'gem-hunter-match': 'Поменяйте местами два соседних камня мышью или свайпом. Собирайте ряды от трёх камней, чтобы выполнить цель за отведённые ходы.', 'color-switch': 'Клик или касание меняет цвет платформы. Совмещайте её цвет с летящим шаром.'}[game.template] }}</p>
+</main>
+{% endblock %}{% block scripts %}<script type="module" src="/static/player.js"></script>{% endblock %}

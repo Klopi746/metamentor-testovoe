@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% block body %}
+<header class="topbar">
+  <a href="/" class="brand"><img src="/static/mark.svg" alt=""><span class="wordmark">Playkit</span><span class="brand-sub">by MetaMentor</span></a>
+  <nav aria-label="Студия"><button class="nav-on" id="homeNav">Конструктор</button><button id="libraryNav">Мои игры</button></nav>
+  <div class="header-actions">{{ theme_button() }}<button class="account" id="account">{{ icon("user") }}<span>Войти</span></button></div>
+</header>
+<main id="studio">
+  <section class="format-page" id="dimensionStep" aria-labelledby="formatTitle">
+    <div class="format-intro"><h1 id="formatTitle">Собери свою <br>игру<span class="pixel-spark" aria-hidden="true">✦</span></h1>
+      <p>Выбери формат, настрой персонажа и поделись игрой с аудиторией по ссылке.</p></div>
+    <div class="format-grid" id="dimensions">
+      <button type="button" class="format-card sealed" id="lockedFormat" data-play-url="/play/one-million-breaks" aria-disabled="true" aria-label="2D. Очистите 60% обложки, чтобы открыть игру. Проведите курсором, пальцем или используйте стрелки.">
+        <span class="format-art"><img class="format-reveal" src="/static/art/one-million-breaks.webp" alt=""><img class="format-base" src="/static/art/arcade-orb.webp" alt="">
+          <canvas class="cover-surface" aria-hidden="true"></canvas><canvas class="cover-debris" aria-hidden="true"></canvas>
+          <span class="lens-cursor" aria-hidden="true"></span><span class="lock-medal">{{ icon("lock") }}</span>
+        </span>
+        <span class="format-caption"><strong>2D</strong><span class="cover-title">Пиксельная аркада</span><small class="cover-action"><b class="cover-hint">Расчисти обложку</b><b class="cover-meter"><span class="cover-progress">0%</span> / 60%</b>{{ icon("arrow") }}</small></span>
+      </button>
+      <button type="button" class="format-card open-format" id="toTemplates" aria-label="3D. Открыть шаблоны">
+        <span class="format-art"><img src="/static/art/orange-skater.webp" alt="Енот в оранжевой куртке прыгает на скейте между поездами"></span>
+        <span class="format-caption"><strong>3D</strong><span>Бесконечный раннер</span><i>{{ icon("arrow") }}</i></span>
+      </button>
+    </div>
+    <span id="coverStatus" class="visually-hidden" role="status"></span>
+    <div id="draftBar" class="draft-bar" hidden><span><small id="draftLabel">Черновик в этой вкладке</small><strong id="draftName"></strong></span><button class="quiet" id="newFromHome" type="button">Новая игра</button><button class="secondary" id="resumeDraft" type="button">Продолжить {{ icon("arrow") }}</button></div>
+    <div class="demo-links"><span>Попробовать игры</span><a href="/play/one-million-breaks">One Million Breaks {{ icon("open") }}</a><a href="/play/trash-dash">Trash Dash {{ icon("open") }}</a></div>
+  </section>
+  <section class="chooser" id="templateStep" hidden>
+    <button class="back" id="backDimension">{{ icon("back") }} Формат игры</button>
+    <h1>Выбери шаблон</h1><div id="templateCards" class="choices templates"></div>
+    <button class="primary proceed" id="toEdit">К сборке {{ icon("arrow") }}</button>
+  </section>
+  <section id="editStep" class="workspace" hidden>
+    <button class="back" id="backTemplates">{{ icon("back") }} Шаблоны</button>
+    <div class="edit-grid">
+      <form class="settings" id="settings">
+        <h1 id="editTitle"></h1><p id="editContext" class="face-help" hidden>Изменения появятся по действующей ссылке и во всех встраиваниях при следующем открытии игры.</p>
+        <label>Название игры<input id="gameTitle" type="text" maxlength="80" required></label>
+        <fieldset id="runnerFields" hidden><legend>Персонаж</legend>
+          <label class="radio"><input type="radio" name="character" value="Trash Cat" checked>Trash Cat</label>
+          <label class="radio"><input type="radio" name="character" value="Rubbish Raccoon">Rubbish Raccoon</label>
+        </fieldset>
+        <fieldset id="faceFields" hidden><legend>Мордочка кота</legend>
+          <div class="face-actions"><button type="button" class="secondary" id="editFace">Добавить фото или рисунок</button>
+            <button type="button" class="quiet" id="removeFace" hidden>Убрать</button></div>
+        </fieldset>
+        <p class="status" id="editStatus" role="status"></p>
+        <button type="button" class="secondary" id="reloadGame" hidden>Открыть актуальную версию</button>
+        <button class="primary" id="publishGame" type="submit">Опубликовать {{ icon("arrow") }}</button>
+      </form>
+      <div class="preview"><div class="preview-head"><h2>Превью</h2><button class="secondary" id="previewBtn">{{ icon("play") }} Запустить</button></div>
+        <div class="preview-body"><div class="phone" id="phone"></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="result" id="resultStep" hidden>
+    <button class="back" id="againEdit">{{ icon("back") }} В редактор</button>
+    <div class="result-card"><span class="success-mark">{{ icon("check") }}</span><h1 id="resultHeading">Игра опубликована</h1><p id="resultTitle"></p>
+      <a class="primary" id="playNow" target="_blank" rel="noopener">Попробовать сейчас {{ icon("open") }}</a>
+      <label>Ссылка на игру<span class="copy-line"><input id="shareUrl" readonly><button class="icon-btn" data-copy="shareUrl" aria-label="Скопировать ссылку">{{ icon("copy") }}</button></span></label>
+      <label>Код для встраивания<span class="copy-line"><input id="embedCode" readonly><button class="icon-btn" data-copy="embedCode" aria-label="Скопировать код">{{ icon("copy") }}</button></span></label>
+      <a class="secondary" id="downloadGame" download>Скачать для своего сервера · ZIP</a>
+      <p class="status" id="copyStatus" role="status"></p>
+      <button class="quiet" type="button" id="anotherGame">Новая игра</button>
+    </div>
+  </section>
+  <section class="library" id="libraryStep" hidden><div class="library-head"><h1>Мои игры</h1><button class="primary" id="newGame">Новая игра {{ icon("arrow") }}</button></div><div id="libraryList" aria-live="polite"></div></section>
+</main>
+<dialog id="faceDialog" aria-labelledby="faceHeading">
+  <div class="dialog-top"><h2 id="faceHeading">Примерка мордочки</h2><button class="icon-btn" type="button" id="closeFace" aria-label="Закрыть">{{ icon("close") }}</button></div>
+  <div id="faceFitting" class="face-pane">
+    <div class="face-stage"><div class="cat-figure">
+      <img id="fittingBase" class="cat-base" src="/static/art/cat-fitting.webp" alt="Trash Cat анфас" width="512" height="300" draggable="false">
+      <canvas id="faceCanvas" class="cat-decal" width="256" height="160" tabindex="0" aria-label="Положение картинки. Перетащи её или используй стрелки клавиатуры." hidden></canvas>
+      <div id="faceGuides" class="cat-decal" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+    </div></div>
+    <div class="face-sources">
+      <button class="secondary" type="button" id="startCamera">Включить камеру</button>
+      <label class="secondary face-file">Выбрать файл<input id="faceFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    </div>
+    <p id="cameraError" class="status" role="status"></p>
+    <p id="faceStatus" class="face-help" role="status">Подойдёт селфи анфас или картинка PNG, JPG, WebP до 12 МБ.</p>
+    <div id="faceAdjust" hidden>
+      <div class="face-modes" id="faceModes" hidden role="group" aria-label="Вид мордочки"><button type="button" id="usePortrait">В стиле кота</button><button type="button" id="usePicture">Вся картинка</button></div>
+      <label class="face-zoom">Масштаб<input type="range" id="faceZoom" min="-20" max="30" value="0" aria-label="Масштаб картинки"></label>
+      <div class="face-alignment"><p class="face-help">Перетащи картинку для подгонки.</p><button type="button" id="toggleGuides" aria-pressed="false" aria-controls="faceGuides">Ориентиры</button></div>
+      <p class="face-help" id="guideHint" hidden>Совмести глаза с верхними метками, рот — с нижней.</p>
+    </div>
+    <p class="face-note">Фото обрабатывается на устройстве. В игру попадёт только готовая текстура мордочки.</p>
+    <button class="primary" type="button" id="applyFace" disabled>Применить</button>
+  </div>
+  <div id="faceCamera" class="face-pane" hidden>
+    <div class="camera-view">
+      <video id="cameraPreview" autoplay muted playsinline aria-label="Изображение с камеры"></video>
+      <span id="cameraStatus" role="status"></span>
+    </div>
+    <button class="primary" type="button" id="takePhoto" disabled>Сделать фото</button>
+    <button class="secondary" type="button" id="cameraBack">Назад к примерке</button>
+  </div>
+</dialog>
+{% endblock %}{% block scripts %}<script type="module" src="/static/studio.js"></script>{% endblock %}

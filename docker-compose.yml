@@ -1,0 +1,26 @@
+name: metamentor-studio
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:${STUDIO_PORT:-8371}:8000"
+    volumes:
+      - studio-data:/var/lib/studio
+      - ./builds:/opt/studio/games:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+  mail:
+    image: axllent/mailpit:v1.27.8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8372}:8025"
+volumes:
+  studio-data:

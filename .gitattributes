@@ -1,0 +1,11 @@
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.wasm binary
+*.br binary
+*.woff2 binary
+*.ttf binary
+*.tflite binary
+*.webp binary
+*.png binary
