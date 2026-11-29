@@ -66,6 +66,14 @@
   </section>
   <section class="library" id="libraryStep" hidden><div class="library-head"><h1>Мои игры</h1><button class="primary" id="newGame">Новая игра {{ icon("arrow") }}</button></div><div id="libraryList" aria-live="polite"></div></section>
 </main>
+<dialog id="missingFace" aria-labelledby="missingFaceTitle" aria-describedby="missingFaceDetails">
+  <form method="dialog">
+    <div class="dialog-top"><h2 id="missingFaceTitle">Добавить мордочку коту?</h2><button class="icon-btn" type="button" id="closeMissingFace" aria-label="Закрыть">{{ icon("close") }}</button></div>
+    <p id="missingFaceDetails">У кота пока обычная мордочка. Выбери картинку или сделай фото с камеры.</p>
+    <button class="primary" value="photo" autofocus>Добавить фото</button>
+    <button class="secondary" value="publish">Опубликовать без фото</button>
+  </form>
+</dialog>
 <dialog id="faceDialog" aria-labelledby="faceHeading">
   <div class="dialog-top"><h2 id="faceHeading">Примерка мордочки</h2><button class="icon-btn" type="button" id="closeFace" aria-label="Закрыть">{{ icon("close") }}</button></div>
   <div id="faceFitting" class="face-pane">

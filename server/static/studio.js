@@ -16,6 +16,7 @@ let navigation = 0, editRequest = 0, changes = 0, needsDraftLogin = false;
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#' + name + '"/></svg>';
 function show(step) {
   navigation++;
+  if ($("missingFace").open) $("missingFace").close();
   screen = step;
   if (step !== "editStep") { $("phone").replaceChildren(); previewActive = false; }
   for (const id of steps) $(id).hidden = id !== step;
@@ -244,6 +245,14 @@ $("previewBtn").onclick = async () => {
     previewActive = true; $("previewBtn").innerHTML = icon("close") + " Закрыть";
   } finally { $("previewBtn").disabled = false; }
 };
+const missingFace = $("missingFace");
+$("closeMissingFace").onclick = () => missingFace.close();
+function askForFace() {
+  missingFace.returnValue = "";
+  const choice = new Promise(resolve => missingFace.addEventListener("close", () => resolve(missingFace.returnValue), { once: true }));
+  missingFace.showModal();
+  return choice;
+}
 $("settings").onsubmit = async event => {
   event.preventDefault();
   const title = $("gameTitle").value.trim(), submit = $("publishGame");
@@ -251,8 +260,14 @@ $("settings").onsubmit = async event => {
   if (publishing) return;
   publishing = true;
   const started = visit, version = changes, key = publicationKey, target = editing;
-  submit.disabled = true; submit.textContent = target ? "Сохраняем…" : "Публикуем…"; $("editStatus").textContent = "";
   try {
+    if (!target && settings().character === "Trash Cat" && !faceImage()) {
+      const choice = await askForFace();
+      if (started !== visit || screen !== "editStep" || version !== changes) return;
+      if (choice === "photo") { $("editFace").click(); return; }
+      if (choice !== "publish") return;
+    }
+    submit.disabled = true; submit.textContent = target ? "Сохраняем…" : "Публикуем…"; $("editStatus").textContent = "";
     if (!(await requireAccount()) || started !== visit || screen !== "editStep" || version !== changes) return;
     if (!target && !dirty) { dirty = true; cacheDraft(); }
     const payload = { title, config: settings() };
