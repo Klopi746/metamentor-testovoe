@@ -70,6 +70,8 @@ def prepare(game):
         controls = source(repo, controller)
         controls = replace_once(controls, "#if UNITY_EDITOR || UNITY_STANDALONE", "#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL")
         controls = replace_once(controls, "#else\n        // Use touch input on mobile", "#endif\n#if !UNITY_EDITOR && !UNITY_STANDALONE\n        // Touch remains available on mobile browsers.")
+        controls = replace_once(controls, "TutorialMoveCheck(2) && diff.y < 0", "diff.y < 0 && TutorialMoveCheck(2)")
+        controls = replace_once(controls, "else if(TutorialMoveCheck(1))", "else if(diff.y > 0 && TutorialMoveCheck(1))")
         controller.write_text(controls, encoding="utf-8")
         data = runtime / "PlayerData.cs"
         player = replace_once(source(repo, data), 'm_Instance.saveFile = Application.persistentDataPath + "/save.bin";',

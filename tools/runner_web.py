@@ -22,15 +22,20 @@ def prepare_web_runner(runtime, read_original, replace_once):
     plugins.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ASSETS / "StudioCatFaceCoordinates.cs", editor / "StudioCatFaceCoordinates.cs")
     shutil.copyfile(ASSETS / "StudioCatFace.jslib", plugins / "StudioCatFace.jslib")
+    shutil.copyfile(ASSETS / "StudioTouchStart.jslib", plugins / "StudioTouchStart.jslib")
+    shutil.copyfile(ASSETS / "StudioTouchStart.cs", runtime / "UI/StudioTouchStart.cs")
     shutil.copyfile(ASSETS / "StudioCatFace.cs", runtime / "Characters/StudioCatFace.cs")
     shutil.copyfile(ASSETS / "StudioCatFace.shader", resources / "CatFace.shader")
     patch(runtime / "Characters/Character.cs", ("    public string characterName;", "    void Awake() => StudioCatFace.Apply(this);\n\n    public string characterName;"))
-    patch(runtime / "GameManager/LoadoutState.cs", ("                    m_Character = newChar;", "                    m_Character = newChar;\n                    StudioCatFace.ShowInMenu(tutorialBlocker, newChar);"))
+    patch(runtime / "GameManager/LoadoutState.cs",
+          ("tutorialBlocker.SetActive(!PlayerData.instance.tutorialDone);",
+           "StudioRunnerUI.SetTouchHints(tutorialBlocker.transform.root);\n        tutorialBlocker.SetActive(!PlayerData.instance.tutorialDone);"),
+          ("                    m_Character = newChar;", "                    m_Character = newChar;\n                    StudioCatFace.ShowInMenu(tutorialBlocker, newChar);"))
     shutil.copyfile(ASSETS / "StudioRevive.png", resources / "Revive.png")
     shutil.copyfile(ASSETS.parent / "common/RussoOne-Regular.ttf", resources / "Title.ttf")
     shutil.copyfile(ASSETS / "StudioRunnerUI.cs", runtime / "UI/StudioRunnerUI.cs")
     patch(runtime / "UI/StartButton.cs", ("    public void StartGame()",
-          "    public SkinnedMeshRenderer studioOpeningCat;\n\n    void Start()\n    {\n        StudioCatFace.ApplyOpening(studioOpeningCat);\n        StudioRunnerUI.SetCampaignTitle();\n    }\n\n    public void StartGame()"))
+          "    public SkinnedMeshRenderer studioOpeningCat;\n\n    void Start()\n    {\n        if (StudioTouchStart.IsTouchBrowser) gameObject.AddComponent<StudioTouchStart>();\n        StudioCatFace.ApplyOpening(studioOpeningCat);\n        StudioRunnerUI.SetCampaignTitle();\n    }\n\n    public void StartGame()"))
     patch(runtime / "GameManager/GameState.cs", ("gameOverPopup.SetActive(false);",
           "StudioRunnerUI.PrepareRevive(gameOverPopup.transform);\n        gameOverPopup.SetActive(false);"))
     patch(runtime / "Characters/RestartRunning.cs", ("TrackManager.instance.StartMove();",

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ game.title }} · Playkit{% endblock %}
 {% block body %}
-<main id="player" class="play-page{% if game.template == 'one-million-breaks' %} wide-player{% endif %}{% if embedded %} embedded{% endif %}" data-slug="{{ game.slug }}">
+<main id="player" class="play-page{% if game.template == 'trash-dash' %} runner-player{% elif game.template == 'one-million-breaks' %} wide-player{% endif %}{% if embedded %} embedded{% endif %}" data-slug="{{ game.slug }}">
   <header class="play-head"><span><strong>{{ game.title }}</strong><small>Playkit by MetaMentor</small></span><div>
     {% if not embedded and not standalone %}<a href="/" class="icon-btn" title="В конструктор" aria-label="В конструктор">{{ icon("back") }}</a>{% endif %}
     {{ theme_button() }}
@@ -13,6 +13,9 @@
     <button id="startGame" class="primary">Играть {{ icon("play") }}</button>
     {% if embedded %}<a class="quiet" target="_blank" rel="noopener" href="/play/{{ game.slug }}">Открыть в отдельной вкладке</a>{% endif %}
   </div></div>
-  <p class="controls">{{ {'one-million-breaks': 'Кликни или коснись поля, чтобы запустить шар. Разбивай пиксели и открывай улучшения.', 'trash-dash': 'Стрелки ← → — смена полосы, ↑ — прыжок, ↓ — подкат. На сенсорном экране — свайпы.', 'gem-hunter-match': 'Поменяйте местами два соседних камня мышью или свайпом. Собирайте ряды от трёх камней, чтобы выполнить цель за отведённые ходы.', 'color-switch': 'Клик или касание меняет цвет платформы. Совмещайте её цвет с летящим шаром.'}[game.template] }}</p>
+  <p class="controls">{% if game.template == 'trash-dash' %}
+    <span class="keyboard-controls">Стрелки ← → — смена полосы, ↑ — прыжок, ↓ — подкат.</span>
+    <span class="touch-controls">Свайп влево или вправо — смена полосы, вверх — прыжок, вниз — подкат.</span>
+  {% else %}{{ {'one-million-breaks': 'Кликни или коснись поля, чтобы запустить шар. Разбивай пиксели и открывай улучшения.', 'gem-hunter-match': 'Поменяйте местами два соседних камня мышью или свайпом. Собирайте ряды от трёх камней, чтобы выполнить цель за отведённые ходы.', 'color-switch': 'Клик или касание меняет цвет платформы. Совмещайте её цвет с летящим шаром.'}[game.template] }}{% endif %}</p>
 </main>
 {% endblock %}{% block scripts %}<script type="module" src="/static/player.js"></script>{% endblock %}

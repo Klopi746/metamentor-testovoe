@@ -167,3 +167,17 @@ body:has(.play-page) { background: #151714; }
   .lock-medal { width: 40px; height: 40px; }
   .wide-player { padding: 4px; }
 }
+.controls .touch-controls { display: none; }
+@media (any-pointer: coarse) {
+  .controls .keyboard-controls { display: none; }
+  .controls .touch-controls { display: inline; }
+  .runner-player { height: 100dvh; min-height: 0; }
+  .runner-player .stage { container-type: size; }
+  @supports (width: 1cqh) {
+    .runner-player .stage > iframe {
+      position: static;
+      width: min(100cqw, 56.25cqh);
+      height: min(100cqh, 177.7778cqw);
+    }
+  }
+}

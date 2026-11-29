@@ -3,6 +3,27 @@ using UnityEngine.UI;
 
 public static class StudioRunnerUI
 {
+    public static void SetTouchHints(Transform ui)
+    {
+        if (!StudioTouchStart.IsTouchBrowser) return;
+        foreach (var label in ui.GetComponentsInChildren<Text>(true))
+        {
+            string original = string.Join(" ", label.text.Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries));
+            string hint = original switch
+            {
+                "Click to Start tutorial" => "Коснись RUN!",
+                "Slide sideway to change lane" => "Свайп влево или вправо",
+                "Slide up to jump" => "Свайп вверх — прыжок",
+                "Slide down to slide" => "Свайп вниз — подкат",
+                _ => null
+            };
+            if (hint == null) continue;
+            label.font = Resources.Load<Font>("Studio/Title");
+            label.text = hint;
+            label.resizeTextForBestFit = true;
+        }
+    }
+
     public static void SetCampaignTitle()
     {
         string name = StudioLaunchConfig.Get("title")?.Trim();
