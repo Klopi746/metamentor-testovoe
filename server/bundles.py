@@ -34,7 +34,7 @@ def add_tree(archive, directory, prefix, skip_editor_model=False):
 
 
 def write_bundle(file, builds, game=None):
-    templates = [game["template"]] if game else list(TEMPLATE_NAMES)
+    templates = [game["template"]] if game else ["trash-dash"]
     for template in templates:
         if template == BROWSER_GAME:
             if not browser_build_ready(builds):

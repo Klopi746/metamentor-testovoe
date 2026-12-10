@@ -36,18 +36,7 @@ Caddy получает TLS-сертификат для домена и прок�
 
 По умолчанию запуск из Git хранит готовые игровые файлы в томе Docker `demo-builds`. Для работы со своими сборками распакуйте каталог `builds/` из релизного ZIP в корень клона, замените нужную сборку и выполните `docker compose -f docker-compose.yml up -d --build`. Этот вариант монтирует локальный каталог.
 
-Исходники One Million Breaks закреплены за конкретным коммитом приватного подмодуля `games/one-million-breaks`. Если у вас есть доступ к нему, выполните из корня клона:
-
-```sh
-git submodule update --init --depth 1 games/one-million-breaks
-cd games/one-million-breaks/game
-pnpm install --frozen-lockfile
-pnpm run build:playkit
-```
-
-Используйте Node.js 22 и pnpm 10.29.1. Скопируйте содержимое `game/dist/` в `builds/one-million-breaks/web/` родительского проекта. Команда `python tools/package_release.py --standalone one-million-breaks` из корня упакует игру со входом по почте. Готовая браузерная версия входит в обычный локальный запуск.
-
-Для пересборки прежних шаблонов нужны Git с Git LFS, Python 3.12, Unity CLI и активированный Unity Editor `6000.6.7f1` с Web Build Support. Скрипт получает зафиксированные ревизии в `.work/`. На этом ПК для Color Switch он также умеет взять уже клонированный соседний `MTS_Hack20`.
+Для пересборки шаблонов нужны Git с Git LFS, Python 3.12, Unity CLI и активированный Unity Editor `6000.6.7f1` с Web Build Support. Скрипт получает зафиксированные ревизии в `.work/`. На этом ПК для Color Switch он также умеет взять уже клонированный соседний `MTS_Hack20`.
 
 ```sh
 python tools/build_games.py color-switch

@@ -10,8 +10,8 @@ services:
     image: python:3.12-slim
     command: ["python", "/install.py"]
     environment:
-      PLAYKIT_RELEASE_URL: https://github.com/Klopi746/metamentor-testovoe/releases/download/v1.0.4/playkit.zip
-      PLAYKIT_RELEASE_SHA256: 36345e8402b4c75fec41e7828fa355486d434f4a0d3800b185639d16c62809a2
+      PLAYKIT_RELEASE_URL: https://github.com/Klopi746/metamentor-testovoe/releases/download/v1.1.0/playkit.zip
+      PLAYKIT_RELEASE_SHA256: 3c31f233b2a22b45dee1f58d9a96005a82b673cc361d9c882e21da921e3ee698
     volumes:
       - ./scripts/install_demo.py:/install.py:ro
       - demo-builds:/builds

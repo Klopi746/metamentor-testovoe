@@ -9,12 +9,9 @@
     <div class="format-intro"><h1 id="formatTitle">Собери свою <br>игру<span class="pixel-spark" aria-hidden="true">✦</span></h1>
       <p>Выбери формат, настрой персонажа и поделись игрой с аудиторией по ссылке.</p></div>
     <div class="format-grid" id="dimensions">
-      <button type="button" class="format-card sealed" id="lockedFormat" data-play-url="/play/one-million-breaks" aria-disabled="true" aria-label="2D. Очистите 60% обложки, чтобы открыть игру. Проведите курсором, пальцем или используйте стрелки.">
-        <span class="format-art"><img class="format-reveal" src="/static/art/one-million-breaks.webp" alt=""><img class="format-base" src="/static/art/arcade-orb.webp" alt="">
-          <canvas class="cover-surface" aria-hidden="true"></canvas><canvas class="cover-debris" aria-hidden="true"></canvas>
-          <span class="lens-cursor" aria-hidden="true"></span><span class="lock-medal">{{ icon("lock") }}</span>
-        </span>
-        <span class="format-caption"><strong>2D</strong><span class="cover-title">Пиксельная аркада</span><small class="cover-action"><b class="cover-hint">Расчисти обложку</b><b class="cover-meter"><span class="cover-progress">0%</span> / 60%</b>{{ icon("arrow") }}</small></span>
+      <button type="button" class="format-card" disabled aria-label="2D. Недоступно">
+        <span class="format-art"><img src="/static/art/arcade-orb.webp" alt=""><span class="lock-medal">{{ icon("lock") }}</span></span>
+        <span class="format-caption"><strong>2D</strong><span>Недоступно</span></span>
       </button>
       <button type="button" class="format-card open-format" id="toTemplates" aria-label="3D. Открыть шаблоны">
         <span class="format-art"><img src="/static/art/orange-skater.webp" alt="Енот в оранжевой куртке прыгает на скейте между поездами"></span>
@@ -23,7 +20,7 @@
     </div>
     <span id="coverStatus" class="visually-hidden" role="status"></span>
     <div id="draftBar" class="draft-bar" hidden><span><small id="draftLabel">Черновик в этой вкладке</small><strong id="draftName"></strong></span><button class="quiet" id="newFromHome" type="button">Новая игра</button><button class="secondary" id="resumeDraft" type="button">Продолжить {{ icon("arrow") }}</button></div>
-    <div class="demo-links"><span>Попробовать игры</span><a href="/play/one-million-breaks">One Million Breaks {{ icon("open") }}</a><a href="/play/trash-dash">Trash Dash {{ icon("open") }}</a></div>
+    <div class="demo-links"><span>Попробовать игру</span><a href="/play/trash-dash">Trash Dash {{ icon("open") }}</a></div>
   </section>
   <section class="chooser" id="templateStep" hidden>
     <button class="back" id="backDimension">{{ icon("back") }} Формат игры</button>

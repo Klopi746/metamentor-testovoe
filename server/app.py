@@ -29,7 +29,7 @@ BUILDS = Path(os.getenv("STUDIO_BUILDS", "builds")).resolve()
 COLORS = ("backgroundColor", "ballOneColor", "ballTwoColor")
 RELEASE_FILE = Path(__file__).with_name("release-game.json")
 RELEASE = json.loads(RELEASE_FILE.read_text(encoding="utf-8")) if RELEASE_FILE.exists() else None
-AVAILABLE_TEMPLATES = (RELEASE["template"],) if RELEASE else tuple(NAMES)
+AVAILABLE_TEMPLATES = (RELEASE["template"],) if RELEASE else ("trash-dash",)
 if RELEASE:
     with database(True) as db:
         db.execute("INSERT OR REPLACE INTO games VALUES (?,NULL,?,?,?,0)", (RELEASE["slug"], RELEASE["template"],
@@ -78,7 +78,7 @@ def get_game(slug):
         abort(404)
     with database() as db:
         row = db.execute("SELECT slug,title,template,config,created FROM games WHERE slug=?", (slug,)).fetchone()
-    if not row:
+    if not row or row["template"] not in AVAILABLE_TEMPLATES:
         abort(404)
     return {**dict(row), "config": json.loads(row["config"])}
 

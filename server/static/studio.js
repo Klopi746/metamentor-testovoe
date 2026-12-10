@@ -1,4 +1,3 @@
-import { attachBreakableCover } from "./cover-break.js";
 import { confirmAction } from "./confirm.js";
 import { api, account, authenticatedResponse, confirmLogout, notice, requireAccount, session } from "./session.js";
 import { engineFrame } from "./runtime.js";
@@ -192,7 +191,6 @@ function result(slug, title, fromEditor = true, updated = false) {
   };
   show("resultStep");
 }
-attachBreakableCover($("lockedFormat"));
 $("toTemplates").onclick = templates;
 $("toEdit").onclick = editor;
 $("homeNav").onclick = () => show("dimensionStep");
